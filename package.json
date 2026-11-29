@@ -1,0 +1,11 @@
+{
+  "name": "memo-lab",
+  "version": "1.0.0",
+  "description": "Web app per imparare a memorizzare i numeri con le tecniche di memoria (blocchi, forme, rime, conversione fonetica, PAO, palazzo della memoria), per la prima e la seconda superiore.",
+  "private": true,
+  "scripts": {
+    "test": "node tests/fonetica.test.js",
+    "start": "npx --yes serve ."
+  },
+  "license": "MIT"
+}
