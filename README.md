@@ -14,6 +14,7 @@ Le tecniche sono presentate dalla più semplice alla più avanzata:
 ## Che cosa c'è dentro
 
 - **Percorso dei suoni**: il punto di partenza consigliato. Sei tappe introducono le cifre poche alla volta (1-2-3, poi 4-5, 0, 8-9, le C e G dolci e dure, infine tutto insieme). Ogni tappa ha cinque livelli che tolgono un po' di aiuto alla volta: suoni, riconosci la parola, completa la consonante mancante, decodifica, inventa. Con 6 risposte giuste su 8 si apre il livello successivo, fino a 3 stelle per livello.
+- **Quanto ricordi?**: un test della memoria delle cifre, sempre uguale (cifre tutte insieme, un secondo ciascuna, si parte da 4, due possibilità per lunghezza). Si fa una volta prima del percorso, senza tecniche, e poi di nuovo con le tecniche: l'app mostra il confronto tra i due risultati e il miglioramento.
 - **Errori spiegati**: quando una risposta è sbagliata l'app riconosce l'errore tipico (doppia contata due volte, C o G dolce scambiata con la dura, GN, GLI e SC spezzati, H dopo C e G) e lo spiega in una frase.
 - **Impara**: sei lezioni (blocchi, forme, rime, conversione fonetica, PAO, palazzo della memoria). Ognuna ha la regola e una prova interattiva con i numeri dello studente.
 - **Allenati**: esercizi sull'alfabeto dei suoni: cifra → suoni, numero → parola, parola → numero, e «Inventa tu», dove lo studente scrive una parola qualsiasi e l'app controlla se vale il numero richiesto.
@@ -21,7 +22,7 @@ Le tecniche sono presentate dalla più semplice alla più avanzata:
 - **Duello dei suoni**: due giocatori sullo stesso schermo; chi traduce più in fretta vince.
 - **Fuga dal caveau**: escape room con cinque porte, una tecnica per porta, dieci minuti di ossigeno.
 - **Schedario 00–99**: una parola fonetica (modificabile), una persona, un'azione e un oggetto per ogni numero. Lo usano anche gli esercizi e i giochi.
-- **Medagliere**: bronzo, argento e oro per ognuna delle 12 discipline (percorso, i quattro esercizi, le tre velocità di Memoria lampo, duello, caveau, tecniche provate, schedario PAO).
+- **Medagliere**: bronzo, argento e oro per ognuna delle 13 discipline (percorso, miglioramento al test, i quattro esercizi, le tre velocità di Memoria lampo, duello, caveau, tecniche provate, schedario PAO).
 
 Punti esperienza, livelli, record e schedario restano salvati nel `localStorage` del browser: non servono account e nessun dato lascia il dispositivo.
 
@@ -75,7 +76,7 @@ npm test    # controlla il motore fonetico
 
 ## Idee per le prossime versioni
 
-- Test iniziale e finale delle cifre ricordate, per mostrare quanto migliora la memoria con il metodo.
+- Ripasso adattivo quotidiano delle cifre e delle parole sbagliate più spesso.
 - Album di figurine illustrate per le parole 00–99.
 - Classifiche di classe e stanze live con PIN, come in Trachtenberg Lab (richiede un backend, per esempio Supabase).
 - Esercizio dedicato alle date storiche del programma di storia.

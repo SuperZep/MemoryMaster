@@ -19,7 +19,7 @@
       <a href="#percorso" data-s="percorso">Percorso</a>
       <a href="#impara" data-s="impara">Impara</a>
       <a href="#allenati" data-s="allenati">Allenati</a>
-      <div class="dd"><a href="#gioca" data-s="gioca">Gioca ▾</a><div class="ddm"><a href="#lampo">Memoria lampo</a><a href="#duello">Duello</a><a href="#caveau">Fuga dal caveau</a></div></div>
+      <div class="dd"><a href="#gioca" data-s="gioca">Gioca ▾</a><div class="ddm"><a href="#lampo">Memoria lampo</a><a href="#duello">Duello</a><a href="#caveau">Fuga dal caveau</a><a href="#misura">Quanto ricordi? · test</a></div></div>
       <a href="#schedario" data-s="schedario">Schedario</a>
       <a href="#medagliere" data-s="medagliere">Medagliere</a>
     </nav>
@@ -48,13 +48,14 @@
   <div class="wrap stack">
     <div class="grid">
       <a class="card mode" href="#percorso"><span class="tag">6 tappe · 30 livelli</span><h3>Percorso dei suoni</h3><p class="muted">Il modo più facile per partire: le cifre arrivano poche alla volta e ogni livello toglie un po' di aiuto, fino a inventare parole tue.</p><span class="go">Comincia dalla tappa 1 →</span></a>
+      <a class="card mode" href="#misura"><span class="tag">Test prima e dopo · 3 minuti</span><h3>Quanto ricordi?</h3><p class="muted">Misura quante cifre ricordi adesso, poi rifai il test dopo il percorso e guarda quanto sei migliorato.</p><span class="go">Fai il test →</span></a>
       <a class="card mode" href="#impara"><span class="tag">6 tecniche</span><h3>Impara</h3><p class="muted">Dai blocchi al palazzo della memoria: ogni tecnica spiegata e da provare subito con i tuoi numeri.</p><span class="go">Apri le lezioni →</span></a>
       <a class="card mode" href="#allenati"><span class="tag">Sistema fonetico</span><h3>Allenati</h3><p class="muted">Impara l'alfabeto dei suoni: dalla cifra al suono, dalla parola al numero, fino a inventare parole tue.</p><span class="go">Fai una serie →</span></a>
       <a class="card mode" href="#lampo"><span class="tag">1 giocatore</span><h3>Memoria lampo</h3><p class="muted">Le cifre compaiono per pochi secondi. Ogni volta che le ricordi tutte, la sequenza si allunga.</p><span class="go">Batti il tuo record →</span></a>
       <a class="card mode" href="#duello"><span class="tag">2 giocatori, stesso schermo</span><h3>Duello dei suoni</h3><p class="muted">Numero o parola? Chi traduce più in fretta vince. Ogni errore ti blocca per un secondo e mezzo.</p><span class="go">Sfida qualcuno →</span></a>
       <a class="card mode vault" href="#caveau"><span class="tag">5 porte · 10 minuti</span><h3>Fuga dal caveau</h3><p class="muted">Il Prof. M ti ha chiuso nel caveau dei numeri. Ogni porta chiede un codice da ricordare.</p><span class="go">Entra, se hai memoria →</span></a>
       <a class="card mode" href="#schedario"><span class="tag">00–99</span><h3>Il tuo schedario</h3><p class="muted">Una parola, una persona, un'azione e un oggetto per ogni numero da 00 a 99. È tuo e lo usano anche i giochi.</p><span class="go">Compilalo →</span></a>
-      <a class="card mode" href="#medagliere"><span class="tag">12 discipline</span><h3>Medagliere</h3><p class="muted">Bronzo, argento e oro per ogni disciplina: esercizi, giochi, schedario e tecniche. Quante ne colleziona la tua classe?</p><span class="go">Guarda le tue medaglie →</span></a>
+      <a class="card mode" href="#medagliere"><span class="tag">13 discipline</span><h3>Medagliere</h3><p class="muted">Bronzo, argento e oro per ogni disciplina: esercizi, giochi, schedario e tecniche. Quante ne colleziona la tua classe?</p><span class="go">Guarda le tue medaglie →</span></a>
     </div>
     <div class="card stack">
       <h2>Quale tecnica, per quale numero</h2>
@@ -68,9 +69,17 @@
 <!-- PERCORSO -->
 <section class="view" id="view-percorso"><div class="wrap stack pad">
   <div class="row" id="pathHead" style="justify-content:space-between;align-items:flex-end"><div><h2>Il percorso dei suoni</h2><p class="muted" style="margin-top:4px;max-width:72ch">Sei tappe per imparare la conversione fonetica senza fatica. Le cifre arrivano poche alla volta e ogni livello toglie un po' di aiuto. Con almeno 6 risposte giuste su 8 si apre il livello successivo.</p></div><span class="muted" style="font-weight:700">Stelle <b class="mono" id="pathStars" style="color:var(--ink)">0</b> / 90</span></div>
+  <div id="pathBanner"></div>
   <div class="path" id="pathMap"></div>
   <div class="scheda stack" id="pathPlay" style="display:none;padding-top:62px"></div>
   <p class="muted" id="pathFree">Vuoi esercitarti liberamente, senza livelli? Vai ad <a href="#allenati" style="color:var(--blue);font-weight:700">Allenati</a>.</p>
+</div></section>
+
+<!-- QUANTO RICORDI? -->
+<section class="view" id="view-misura"><div class="wrap stack pad">
+  <div id="msHead"><h2>Quanto ricordi?</h2><p class="muted" style="margin-top:4px;max-width:72ch">Un test di memoria delle cifre, sempre uguale: le cifre compaiono tutte insieme per un secondo ciascuna e tu le riscrivi. Si parte da 4 e si aggiunge una cifra a ogni successo; per ogni lunghezza hai due possibilità. Fallo prima di cominciare il percorso e rifallo dopo, usando le tecniche.</p></div>
+  <div class="card stack" id="msHome"></div>
+  <div class="scheda stack" id="msGame" style="display:none;padding-top:62px"></div>
 </div></section>
 
 <!-- IMPARA -->

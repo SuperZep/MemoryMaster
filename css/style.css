@@ -227,6 +227,17 @@ input:focus{border-color:var(--blue);outline:none}
 .why{background:color-mix(in srgb,var(--red) 10%,var(--card));border-radius:12px;padding:10px 14px;font-weight:700;max-width:560px;text-align:center}
 .bigstars{font-size:3rem;letter-spacing:6px;line-height:1}
 @media(max-width:480px){.lv span{font-size:.68rem}.lv{min-height:70px;padding:6px 2px}.lvrow{gap:5px}}
+/* quanto ricordi */
+.msbars{display:flex;flex-direction:column;gap:10px}
+.msb{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 3ch;gap:12px;align-items:center}
+.msb span{font-weight:700;display:flex;flex-direction:column;line-height:1.2}.msb small{font-weight:400;color:var(--muted);font-size:.82rem}
+.msb .tr{height:26px;background:var(--card2);border-radius:8px;overflow:hidden}.msb .tr i{display:block;height:100%;border-radius:8px}
+.msb i.pre{background:var(--muted)}.msb i.post{background:var(--ok)}.msb b{font-size:1.5rem;text-align:right}
+@media(max-width:520px){.msb{grid-template-columns:minmax(0,1fr) 3ch}.msb span{grid-column:1/-1}}
+.gain{font:800 clamp(2.4rem,9vw,3.6rem)/1 var(--fm);color:var(--ok)}
+.hist{display:flex;flex-wrap:wrap;gap:6px}.hist span{background:var(--card2);border-radius:99px;padding:3px 10px;font-size:.88rem}
+.banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:1px solid color-mix(in srgb,var(--sun) 60%,transparent);border-radius:16px;padding:14px 16px}
+.banner p{max-width:62ch}
 /* medagliere */
 .medtot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:640px}
 .mt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px}

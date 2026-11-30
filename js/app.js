@@ -84,11 +84,11 @@ const ansHTML=(a,len)=>a||len?esc(a)+(len&&a.length<len?`<span class="ph">${'·'
 /* ================= ROUTER ================= */
 const GROUP={lampo:'gioca',duello:'gioca',caveau:'gioca'};
 function route(){const h=(location.hash||'#home').slice(1),v=$('view-'+h)?h:'home';
-  if(v!=='lampo')lmAbort();if(v!=='caveau')escPause();if(v!=='percorso'&&pg){pg.on=false;clearTimeout(pgT)}
+  if(v!=='lampo')lmAbort();if(v!=='caveau')escPause();if(v!=='percorso'&&pg){pg.on=false;clearTimeout(pgT)}if(v!=='misura')msAbort();
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='view-'+v));
   document.querySelectorAll('[data-s]').forEach(a=>{const on=a.dataset.s===(GROUP[v]||v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   KEY=null;clearTimeout(trT);
-  ({percorso:renderPath,medagliere:renderMed,home:renderHome,impara:renderImpara,allenati:renderTrain,lampo:lmSetup,duello:duSetup,caveau:escRender,schedario:renderSched})[v]?.();
+  ({misura:renderMis,percorso:renderPath,medagliere:renderMed,home:renderHome,impara:renderImpara,allenati:renderTrain,lampo:lmSetup,duello:duSetup,caveau:escRender,schedario:renderSched})[v]?.();
   window.scrollTo(0,0)}
 
 /* ================= HOME ================= */
@@ -107,7 +107,7 @@ const DIFFL=['','Molto bassa','Media','Alta: serve preparazione'];
 function renderHome(){heroEx();
   $('homeTech').innerHTML=LES.map(L=>`<tr><td><a href="#impara" data-les="${L.id}">${L.name}</a></td><td data-l="Difficoltà"><span class="dots" aria-label="${L.diff} su 3">${'●'.repeat(L.diff)}<span class="off">${'●'.repeat(3-L.diff)}</span></span> ${DIFFL[L.diff]}</td><td data-l="Lunghezza">${L.len}</td><td data-l="Uso">${L.use}</td><td data-l="Tu">${P.done[L.id]?'<b style="color:var(--ok)">✓ fatta</b>':'<span class="muted">da provare</span>'}</td></tr>`).join('');
   const sp=Math.max(0,...['calma','normale','campione'].map(k=>P.best['span_'+k]||0));
-  $('homeRec').innerHTML=[[sp||'–','cifre: la sequenza più lunga a Memoria lampo'],[P.best.lampo||'–','punti: la partita migliore a Memoria lampo'],[P.train||0,'risposte giuste in Allenati'],[P.esc!=null?fmtT(P.esc):'–','ossigeno avanzato nella fuga migliore'],[Object.keys(P.done).length+'/6','tecniche provate'],[medCount()+'/'+MED.length*3,'medaglie vinte nel medagliere']].map(([v,l])=>`<div class="rec"><b class="mono">${v}</b><span>${l}</span></div>`).join('')}
+  $('homeRec').innerHTML=[[sp||'–','cifre: la sequenza più lunga a Memoria lampo'],[P.best.lampo||'–','punti: la partita migliore a Memoria lampo'],[P.train||0,'risposte giuste in Allenati'],[P.esc!=null?fmtT(P.esc):'–','ossigeno avanzato nella fuga migliore'],[Object.keys(P.done).length+'/6','tecniche provate'],[medCount()+'/'+MED.length*3,'medaglie vinte nel medagliere'],[(P.span&&P.span.pre?P.span.pre.v:'–')+' → '+(spanBest()??'–'),'cifre: test di partenza → con le tecniche']].map(([v,l])=>`<div class="rec"><b class="mono">${v}</b><span>${l}</span></div>`).join('')}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-les]');if(a){curLes=a.dataset.les}});
 
 /* ================= IMPARA ================= */
@@ -357,7 +357,7 @@ const pst=(si,li)=>(P.path&&P.path[si+'-'+li])||0;
 const lvOpen=(si,li)=>(si===0&&li===0)||(li>0?pst(si,li-1)>0:pst(si-1,4)>0);
 function totStars(){return Object.values(P.path||{}).reduce((a,b)=>a+b,0)}
 let pg=null,pgT=null;
-function renderPath(){if(pg&&pg.on)return;$('pathPlay').style.display='none';$('pathMap').style.display='';$('pathFree').style.display='';$('pathHead').style.display='';$('pathStars').textContent=totStars();
+function renderPath(){if(pg&&pg.on)return;pathBanner();$('pathBanner').style.display='';$('pathPlay').style.display='none';$('pathMap').style.display='';$('pathFree').style.display='';$('pathHead').style.display='';$('pathStars').textContent=totStars();
   let nextSet=false;
   $('pathMap').innerHTML=STAGES.map((s,si)=>{const open=lvOpen(si,0),done=pst(si,4)>0;
     return `<div class="stage${open?'':' locked'}${done?' done':''}"><div class="sth"><span class="stn">${done?'✓':si+1}</span><div><h3>${esc(s.name)}</h3><span class="muted">${si===5?'Tutte le cifre: <b class="mono">0–9</b>':'Nuove cifre: <b class="mono">'+s.d.join(' · ')+'</b>'}</span></div></div>
@@ -365,7 +365,7 @@ function renderPath(){if(pg&&pg.on)return;$('pathPlay').style.display='none';$('
        return `<button type="button" class="lv${st?' got':''}${nx?' next':''}" data-si="${si}" data-li="${li}"${o?'':' disabled'} aria-label="Tappa ${si+1}, livello ${li+1}: ${n}${o?'':', chiuso'}, ${st} stelle su 3"><b>${li+1}</b><span>${n}</span><span class="stars" aria-hidden="true">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></span></button>`}).join('')}</div></div>`}).join('')}
 $('pathMap').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)pgStart(+b.dataset.si,+b.dataset.li)};
 function pgStart(si,li){pg={si,li,i:0,n:LVL[li][2],ok:0,res:[],on:true,pool:stagePool(si),q:null,lock:false,tries:0,idea:false,seen:new Set()};
-  $('pathMap').style.display='none';$('pathFree').style.display='none';$('pathHead').style.display='none';$('pathPlay').style.display='';window.scrollTo(0,0);li===0?pgIntro():pgNext()}
+  $('pathMap').style.display='none';$('pathFree').style.display='none';$('pathHead').style.display='none';$('pathBanner').style.display='none';$('pathPlay').style.display='';window.scrollTo(0,0);li===0?pgIntro():pgNext()}
 function pgQuit(){if(pg)pg.on=false;clearTimeout(pgT);KEY=null;renderPath();window.scrollTo(0,0)}
 function pgHead(){const L=LVL[pg.li];return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted" style="font-weight:700">Tappa ${pg.si+1} · ${esc(STAGES[pg.si].name)} · livello ${pg.li+1} di 5</div><h2>${L[0]}</h2></div><button type="button" class="btn sm ghost" id="pgX">Torna al percorso</button></div>
   <p class="muted">${L[1]}</p><div class="pdots" aria-label="Domanda ${Math.min(pg.i+1,pg.n)} di ${pg.n}">${Array.from({length:pg.n},(_,i)=>`<i class="${i<pg.i?(pg.res[i]?'g':'x'):i===pg.i?'c':''}"></i>`).join('')}</div>`}
@@ -426,6 +426,56 @@ function pgEnd(){const {si,li,ok,n}=pg,pass=ok>=Math.ceil(n*.75),st=pass?(ok===n
   $('pathPlay').querySelector('.pdots').remove();
   if($('pgNext'))$('pgNext').onclick=()=>pgStart(nx[0],nx[1]);$('pgRe').onclick=()=>pgStart(si,li);$('pgMap').onclick=pgQuit}
 
+/* ================= QUANTO RICORDI? ================= */
+let ms=null,msI=null,msT=null;
+function spanBest(){const p=P.span&&P.span.post;return p&&p.length?Math.max(...p.map(x=>x.v)):null}
+function spanGain(){return P.span&&P.span.pre&&spanBest()!=null?Math.max(0,spanBest()-P.span.pre.v):0}
+const fmtD=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'long'});
+const cifre=n=>n===1?'1 cifra':n+' cifre';
+function pathBanner(){const S=P.span||{},b=$('pathBanner');
+  if(!S.pre)b.innerHTML=`<div class="banner"><p><b>Prima di cominciare:</b> quante cifre ricordi adesso, senza tecniche? Fai il test di partenza (3 minuti). Alla fine del percorso lo rifarai e vedrai quanto sei migliorato.</p><a class="btn y" href="#misura">Fai il test</a></div>`;
+  else if(!(S.post||[]).length&&pst(4,4)>0)b.innerHTML=`<div class="banner"><p><b>Conosci tutti i suoni!</b> Al test di partenza hai ricordato ${cifre(S.pre.v)}. Rifai il test usando le tecniche e guarda quanto sei migliorato.</p><a class="btn y" href="#misura">Rifai il test</a></div>`;
+  else b.innerHTML=''}
+function renderMis(){if(ms&&ms.on)return;$('msGame').style.display='none';$('msHome').style.display='';$('msHead').style.display='';
+  const S=P.span||{},pre=S.pre,post=S.post||[],best=spanBest();let h;
+  if(!pre)h=`<h3>Il test di partenza</h3><p style="max-width:68ch">Fallo adesso, prima di imparare le tecniche. Guarda la sequenza e riscrivila come faresti di solito, senza trucchi: serve a sapere da dove parti. La maggior parte delle persone ricorda tra 5 e 8 cifre.</p><div><button type="button" class="btn y" id="msPre">Fai il test di partenza</button></div>`;
+  else{const mx=Math.max(10,pre.v,best||0)+1,bar=(l,v,c,sub)=>`<div class="msb"><span>${l}<small>${sub}</small></span><div class="tr"><i class="${c}" style="width:${v/mx*100}%"></i></div><b class="mono">${v}</b></div>`,g=best==null?null:best-pre.v;
+    const title=g==null?`Punto di partenza: ${cifre(pre.v)}`:g>0?'Con le tecniche ricordi di più':g===0?'Per ora sei pari':'Questa volta è andata peggio';
+    const msg=g==null?(pst(4,4)>0?'Conosci già tutti i suoni: è il momento giusto per rifare il test usando le tecniche.':'Ti consigliamo di rifare il test quando avrai finito la tappa 5 del percorso, cioè quando conosci tutti i suoni.')
+      :g>0?`Sono ${cifre(g)} in più rispetto al test di partenza (+${Math.round(g/Math.max(1,pre.v)*100)}%). Continua ad allenarti: con il PAO e il palazzo della memoria si può andare molto oltre.`
+      :g===0?'Le tecniche chiedono un po\' di pratica prima di diventare veloci. Ripassa le tappe del percorso e riprova tra qualche giorno.'
+      :'Capita, soprattutto le prime volte: con le tecniche serve più calma. Dividi in coppie, trasforma ogni coppia in una parola e fai una scena.';
+    h=`${g>0?`<div class="gain">+${g}</div>`:''}<h3>${title}</h3><div class="msbars">${bar('Prima, senza tecniche',pre.v,'pre',fmtD(pre.d))}${best!=null?bar('Dopo, con le tecniche',best,'post','il migliore di '+(post.length===1?'1 test':post.length+' test')):''}</div>
+     <p style="max-width:70ch">${msg}</p>${post.length>1?`<div><span class="lbl">Tutti i test con le tecniche</span><div class="hist">${post.map(x=>`<span>${fmtD(x.d)}: <b class="mono">${x.v}</b></span>`).join('')}</div></div>`:''}
+     <div class="row"><button type="button" class="btn y" id="msPost">${post.length?'Rifai il test con le tecniche':'Fai il test con le tecniche'}</button><button type="button" class="btn sm ghost" id="msRePre">Rifai il test di partenza</button></div>`}
+  $('msHome').innerHTML=h;if($('msPre'))$('msPre').onclick=()=>msStart('pre');if($('msPost'))$('msPost').onclick=()=>msStart('post');
+  let rp=0;if($('msRePre'))$('msRePre').onclick=()=>{if(!rp){rp=1;$('msRePre').textContent='Tocca di nuovo: il vecchio risultato sarà sostituito';setTimeout(()=>{rp=0;if($('msRePre'))$('msRePre').textContent='Rifai il test di partenza'},3500);return}msStart('pre')}}
+function msStart(kind){ms={kind,len:4,trial:1,best:0,on:true,ans:'',seq:''};$('msHome').style.display='none';$('msHead').style.display='none';$('msGame').style.display='';window.scrollTo(0,0);
+  $('msGame').innerHTML=`<h2>${kind==='pre'?'Test di partenza':'Test con le tecniche'}</h2><p style="font-size:1.08rem;max-width:64ch">${kind==='pre'?'Guarda la sequenza e riscrivila. <b>Non usare nessuna tecnica</b>: ripetila nella testa, come faresti di solito.':'Questa volta <b>usa le tecniche</b>: dividi le cifre in coppie, trasforma ogni coppia in una parola e mettile in una scena, o in fila nelle stanze del tuo palazzo. Sullo schermo non ci saranno aiuti.'}</p>
+   <p class="muted">Ogni cifra resta visibile per un secondo. Se sbagli, hai una seconda possibilità con la stessa lunghezza.</p><div class="row"><button type="button" class="btn y" id="msGo">Inizia</button><button type="button" class="btn ghost" id="msBack">Indietro</button></div>`;
+  $('msGo').onclick=msRound;$('msBack').onclick=()=>{ms.on=false;renderMis()}}
+function msRound(){if(!ms||!ms.on||!$('view-misura').classList.contains('on'))return;clearInterval(msI);clearTimeout(msT);ms.seq=digits(Math.random,ms.len);ms.ans='';KEY=null;
+  const tot=Math.max(3,ms.len)*1000,t0=Date.now();
+  $('msGame').innerHTML=`<div class="hud"><span>Cifre<b>${ms.len}</b></span><span style="text-align:center">${ms.trial===2?'Seconda<b>possibilità</b>':'Possibilità<b>1 di 2</b>'}</span><span style="text-align:right">Record<b>${ms.best||'–'}</b></span></div>
+   <div class="tbar"><i id="msBar"></i></div><div id="msShow" class="stack" style="align-items:center;min-height:120px;justify-content:center"><div class="bigq" style="letter-spacing:.1em;font-size:clamp(2rem,9vw,4rem);overflow-wrap:anywhere">${ms.seq}</div><button type="button" class="btn sm y" id="msMem">Ho memorizzato</button></div>
+   <div id="msRec" style="display:none"><p class="muted" style="text-align:center">Scrivi tutta la sequenza, poi OK.</p><div class="ans" id="msAns"></div><div class="kp" id="msKp"></div></div><div class="fb" id="msFb" role="status"></div>`;
+  const go=()=>{clearInterval(msI);$('msBar').style.width='0%';$('msShow').style.display='none';$('msRec').style.display='';$('msAns').innerHTML=ansHTML('',ms.len);kp($('msKp'),msKey);KEY=msKey};
+  $('msMem').onclick=go;msI=setInterval(()=>{const f=1-(Date.now()-t0)/tot;$('msBar').style.width=Math.max(0,f*100)+'%';if(f<=0)go()},80)}
+function msKey(k){if(!ms||!ms.on||$('msRec').style.display==='none')return;if(k==='del')ms.ans=ms.ans.slice(0,-1);else if(k==='ok'){if(ms.ans)msCheck();return}else if(ms.ans.length<ms.len)ms.ans+=k;$('msAns').innerHTML=ansHTML(ms.ans,ms.len)}
+function msCheck(){KEY=null;const s=ms.seq,a=ms.ans.padEnd(s.length,' '),ok=ms.ans===s;$('msKp').innerHTML='';
+  $('msAns').innerHTML=`<div class="cmp">${[...s].map((d,i)=>`<span class="${a[i]===d?'g':'x'}">${d}</span>`).join('')}</div>`;
+  if(ok){sOk();ms.best=ms.len;$('msFb').className='fb ok';$('msFb').textContent=`Giusto! Ora ${ms.len+1} cifre.`;ms.len++;ms.trial=1;msT=setTimeout(ms.len>24?msEnd:msRound,1300)}
+  else if(ms.trial===1){sNo();ms.trial=2;$('msFb').className='fb no';$('msFb').textContent='Non esatta: hai una seconda possibilità con la stessa lunghezza.';msT=setTimeout(msRound,1900)}
+  else{sNo();$('msFb').className='fb no';$('msFb').textContent='Test finito.';msT=setTimeout(msEnd,1500)}}
+function msAbort(){if(!ms)return;clearInterval(msI);clearTimeout(msT);ms.on=false;KEY=null}
+function msEnd(){const {kind,best}=ms;msAbort();P.span=P.span||{};
+  if(kind==='pre')P.span.pre={v:best,d:Date.now()};else{P.span.post=(P.span.post||[]).concat([{v:best,d:Date.now()}]).slice(-12)}
+  addXP(20);const pre=P.span.pre,g=kind==='post'&&pre?best-pre.v:null;if(g>0)confetti();
+  $('msGame').innerHTML=`<div class="stack" style="align-items:center;text-align:center"><h2>Hai ricordato ${cifre(best)}</h2>${g!=null?`<p class="${g>0?'gain':'muted'}" style="${g>0?'':'font-size:1.1rem'}">${g>0?'+'+g:g===0?'Come al test di partenza':g+' rispetto al test di partenza'}</p>`:''}
+    <p style="max-width:60ch">${kind==='pre'?'Questo è il tuo punto di partenza. Ora comincia il percorso dei suoni: quando avrai finito la tappa 5, rifai il test usando le tecniche.':g>0?`Al test di partenza ne ricordavi ${pre.v}. Le tecniche funzionano!`:'Continua con il percorso e riprova tra qualche giorno: le tecniche diventano più veloci con la pratica.'}</p>
+    <div class="row cen">${kind==='pre'?'<a class="btn y" href="#percorso">Vai al percorso</a>':''}<button type="button" class="btn${kind==='pre'?' ghost':' y'}" id="msSee">Vedi il confronto</button></div></div>`;
+  $('msSee').onclick=renderMis}
+
 /* ================= MEDAGLIERE ================= */
 const MN=['','Bronzo','Argento','Oro'];
 const MED=[
@@ -439,6 +489,7 @@ const MED=[
  {g:'Giochi',id:'duello',name:'Duello dei suoni',u:'duelli giocati fino alla fine',th:[1,5,15],v:()=>P.duWins||0},
  {g:'Giochi',id:'caveau',name:'Fuga dal caveau',u:'ossigeno avanzato nella fuga migliore',th:[1,180,300],tl:['fuga riuscita','3:00','5:00'],f:fmtT,v:()=>P.esc==null?0:Math.max(1,P.esc)},
  {g:'Percorso',id:'percorso',name:'Percorso dei suoni',u:'stelle conquistate',th:[10,45,90],v:()=>totStars()},
+ {g:'Quanto ricordi?',id:'miglioramento',name:'Miglioramento',u:'cifre in più rispetto al test di partenza',th:[1,3,5],f:x=>'+'+x,v:()=>spanGain()},
  {g:'Impara e schedario',id:'tecniche',name:'Tecniche provate',u:'tecniche segnate come provate',th:[2,4,6],v:()=>Object.keys(P.done).length},
  {g:'Impara e schedario',id:'pao',name:'Schedario PAO',u:'righe con persona, azione e oggetto',th:[10,50,100],v:()=>Object.values(P.sched).filter(s=>s.p&&s.a&&s.o).length}];
 const mLv=m=>m.th.filter(t=>m.v()>=t).length;
