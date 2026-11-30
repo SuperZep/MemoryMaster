@@ -69,7 +69,7 @@ npm test    # controlla il motore fonetico
 1. Carica il repository su GitHub.
 2. Vai in **Settings → Pages**.
 3. In **Build and deployment** scegli *Deploy from a branch*, ramo `main`, cartella `/ (root)`.
-4. Dopo un minuto l'app è online su `https://<utente>.github.io/memo-lab/`.
+4. Dopo un minuto l'app è online su https://superzep.github.io/MemoryMaster/.
 
 ## Idee per le prossime versioni
 
