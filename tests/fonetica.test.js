@@ -1,6 +1,6 @@
 // Test del motore della conversione fonetica: `npm test` oppure `node tests/fonetica.test.js`
 const assert = require('node:assert/strict');
-const { enc, W1, W2, MAJ, DICT } = require('../js/fonetica.js');
+const { enc, explainErr, W1, W2, MAJ, DICT } = require('../js/fonetica.js');
 
 let n = 0;
 const check = (word, expected) => {
@@ -40,5 +40,26 @@ assert.equal(MAJ.length, 10, 'la tabella dei suoni ha 10 righe');
 
 // Il dizionario raggruppa le parole per numero.
 assert.ok(DICT['1492'].includes('tarpano'));
+
+// Spiegazione degli errori tipici.
+[
+  ['gatto', '711', 'doppie'],
+  ['cena', '72', 'dolce'],
+  ['casa', '60', 'dura'],
+  ['gelo', '75', 'dolce'],      // usato anche per «Inventa tu»: gelo vale 65, non 75
+  ['chitarra', '614', 'H'],
+  ['gnomo', '723', 'GN'],
+  ['foglia', '875', 'GLI'],
+  ['scena', '072', 'SC'],
+  ['acqua', '77', 'cq'],
+  ['mare', '24', 'vale 3'],      // errore generico: indica la consonante sbagliata
+  ['tonno', '1222', 'vocali'],   // troppe cifre
+  ['rocca', '4', 'Mancano'],     // troppe poche cifre
+].forEach(([w, typed, part]) => {
+  const m = explainErr(w, typed);
+  assert.ok(m.includes(part), `per «${w}» letto ${typed} mi aspettavo «${part}», ho avuto: ${m}`);
+  n++;
+});
+assert.equal(explainErr('toro', '14'), '', 'nessuna spiegazione se la risposta è giusta');
 
 console.log(`Tutti i ${n} controlli sono passati.`);

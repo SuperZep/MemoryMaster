@@ -84,11 +84,11 @@ const ansHTML=(a,len)=>a||len?esc(a)+(len&&a.length<len?`<span class="ph">${'·'
 /* ================= ROUTER ================= */
 const GROUP={lampo:'gioca',duello:'gioca',caveau:'gioca'};
 function route(){const h=(location.hash||'#home').slice(1),v=$('view-'+h)?h:'home';
-  if(v!=='lampo')lmAbort();if(v!=='caveau')escPause();
+  if(v!=='lampo')lmAbort();if(v!=='caveau')escPause();if(v!=='percorso'&&pg){pg.on=false;clearTimeout(pgT)}
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='view-'+v));
   document.querySelectorAll('[data-s]').forEach(a=>{const on=a.dataset.s===(GROUP[v]||v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   KEY=null;clearTimeout(trT);
-  ({medagliere:renderMed,home:renderHome,impara:renderImpara,allenati:renderTrain,lampo:lmSetup,duello:duSetup,caveau:escRender,schedario:renderSched})[v]?.();
+  ({percorso:renderPath,medagliere:renderMed,home:renderHome,impara:renderImpara,allenati:renderTrain,lampo:lmSetup,duello:duSetup,caveau:escRender,schedario:renderSched})[v]?.();
   window.scrollTo(0,0)}
 
 /* ================= HOME ================= */
@@ -200,9 +200,9 @@ function trNext(){if(!$('view-allenati').classList.contains('on'))return;
 $('trA').onclick=e=>{const b=e.target.closest('.opt');if(!b||tr.lock)return;tr.lock=true;const ok=b.dataset.o===tr.q.a;
   b.classList.add(ok?'good':'bad');if(!ok)$('trA').querySelector(`.opt[data-o="${tr.q.a}"]`)?.classList.add('good');
   const x=tr.m==='n2p'?tokHTML(wordFor(tr.q.a),'sm'):`<p>${esc(MAJ[+tr.q.a][1])}: ${esc(MAJ[+tr.q.a][2])}. ${esc(MAJ[+tr.q.a][3])}</p>`;ok?trRight(x):trWrong(x)};
-function trKey(k){if(tr.lock)return;if(k==='del')tr.ans=tr.ans.slice(0,-1);else if(k==='ok'){if(tr.ans){tr.lock=true;const x=tokHTML(tr.q.w,'sm');tr.ans===tr.q.a?trRight(x):trWrong(x+`<p>«${esc(tr.q.w)}» vale <b class="mono">${tr.q.a}</b>.</p>`)}}else if(tr.ans.length<10)tr.ans+=k;$('trAns').innerHTML=ansHTML(tr.ans)}
+function trKey(k){if(tr.lock)return;if(k==='del')tr.ans=tr.ans.slice(0,-1);else if(k==='ok'){if(tr.ans){tr.lock=true;const x=tokHTML(tr.q.w,'sm');tr.ans===tr.q.a?trRight(x):trWrong(x+`<p>«${esc(tr.q.w)}» vale <b class="mono">${tr.q.a}</b>.</p><p class="why">${esc(explainErr(tr.q.w,tr.ans))}</p>`)}}else if(tr.ans.length<10)tr.ans+=k;$('trAns').innerHTML=ansHTML(tr.ans)}
 function trInv(){const v=$('trIn').value.trim();if(!v)return;const r=enc(v).num;
-  if(r===tr.q.a){tr.lock=true;trRight(tokHTML(v,'sm'))}else{tr.streak=0;trHud();sNo();shake($('trIn'));trFb(`«${v}» vale ${r||'nessuna cifra'}: ti serve ${tr.q.a}. Riprova!`,0)}}
+  if(r===tr.q.a){tr.lock=true;trRight(tokHTML(v,'sm'))}else{tr.streak=0;trHud();sNo();shake($('trIn'));trFb(`«${v}» vale ${r||'nessuna cifra'}: ti serve ${tr.q.a}. Riprova!`,0);$('trExtra').innerHTML=tokHTML(v,'sm')+(r?`<p class="why">${esc(explainErr(v,tr.q.a))}</p>`:'')}}
 function trRight(x){tr.streak++;tr.ok++;P.train=(P.train||0)+1;if(tr.streak>(P.best.serie||0))P.best.serie=tr.streak;const sk='serie_'+tr.m;if(tr.streak>(P.best[sk]||0))P.best[sk]=tr.streak;if(tr.m==='inventa')P.inv=(P.inv||0)+1;addXP(tr.m==='inventa'?10:5);sOk();
   trFb(tr.streak>=5&&tr.streak%5===0?`Giusto! Serie da ${tr.streak}!`:'Giusto!',1);trHud();$('trExtra').innerHTML=x||'';if(tr.streak%10===0)confetti();clearTimeout(trT);trT=setTimeout(trNext,tr.m==='inventa'?2200:1300)}
 function trWrong(x){tr.streak=0;trHud();sNo();trFb('Non ancora: guarda la soluzione.',0);$('trExtra').innerHTML=(x||'')+'<button type="button" class="btn y" id="trNx">Avanti</button>';$('trNx').onclick=trNext;$('trNx').focus()}
@@ -338,6 +338,94 @@ $('scCopy').onclick=()=>{const txt=Array.from({length:100},(_,i)=>{const k=p2(i)
 let scR=0;$('scReset').onclick=()=>{if(!scR){scR=1;$('scReset').textContent='Tocca di nuovo per confermare';setTimeout(()=>{scR=0;$('scReset').textContent='Ripristina le parole'},3000);return}
   scR=0;Object.values(P.sched).forEach(s=>delete s.w);Object.keys(P.sched).forEach(k=>{if(!Object.keys(P.sched[k]).length)delete P.sched[k]});save();$('scList').innerHTML='';renderSched();$('scReset').textContent='Ripristina le parole';toast('Parole originali ripristinate')};
 
+/* ================= PERCORSO A TAPPE ================= */
+const STAGES=[
+ {name:'Le gambe',d:[1,2,3],intro:'Si parte da tre cifre facilissime: la T ha una gamba sola, la n ne ha due, la m tre.'},
+ {name:'R e L',d:[4,5],intro:'QuattRo finisce con la R. La L è il 50 dei numeri romani; anche GLI di foglia vale 5.'},
+ {name:'Lo zero',d:[0],intro:'Zero comincia con la Z. Valgono 0 anche la S e la SC dolce di scena.'},
+ {name:'Le labbra',d:[8,9],intro:'F e V, P e B si dicono chiudendo le labbra. La f in corsivo ha due anelli come l\'8; la P allo specchio è un 9.'},
+ {name:'Dolci e dure',d:[6,7],intro:'La tappa più importante. C e G sono dolci davanti a E e I (cena, gelato) e valgono 6. Davanti ad A, O, U o H sono dure (casa, gatto, chitarra) e valgono 7, come K e Q.'},
+ {name:'Tutto insieme',d:[],intro:'Ora conosci tutte le cifre. In questa tappa le parole sono più lunghe e mescolano tutti i suoni.'}];
+const LVL=[['Suoni','Collega ogni cifra ai suoi suoni.',8],['Riconosci','Scegli la parola che vale il numero.',8],['Completa','Scegli la consonante che manca nella parola.',8],['Decodifica','Scrivi il numero che vale la parola.',8],['Inventa','Inventa tu una parola o una frase per il numero.',4]];
+const REP={0:['s','z'],1:['t','d'],2:['n','gn'],3:['m'],4:['r'],5:['l'],6:['c','g'],7:['c','g','ch'],8:['f','v'],9:['p','b']};
+const unl=si=>STAGES.slice(0,si+1).flatMap(s=>s.d);
+const newD=si=>si===5?[0,1,2,3,4,5,6,7,8,9]:STAGES[si].d;
+const onlyD=(num,set)=>[...num].every(c=>set.includes(+c));
+function stagePool(si){const set=unl(si),nd=newD(si),all=[...new Set([...W1,...W2,...EXTRA])].map(w=>({w,n:enc(w).num})).filter(x=>x.n&&onlyD(x.n,set));
+  const p=si===5?all.filter(x=>x.n.length>=2):all.filter(x=>[...x.n].some(c=>nd.includes(+c)));return p.length>=6?p:all}
+const pst=(si,li)=>(P.path&&P.path[si+'-'+li])||0;
+const lvOpen=(si,li)=>(si===0&&li===0)||(li>0?pst(si,li-1)>0:pst(si-1,4)>0);
+function totStars(){return Object.values(P.path||{}).reduce((a,b)=>a+b,0)}
+let pg=null,pgT=null;
+function renderPath(){if(pg&&pg.on)return;$('pathPlay').style.display='none';$('pathMap').style.display='';$('pathFree').style.display='';$('pathHead').style.display='';$('pathStars').textContent=totStars();
+  let nextSet=false;
+  $('pathMap').innerHTML=STAGES.map((s,si)=>{const open=lvOpen(si,0),done=pst(si,4)>0;
+    return `<div class="stage${open?'':' locked'}${done?' done':''}"><div class="sth"><span class="stn">${done?'✓':si+1}</span><div><h3>${esc(s.name)}</h3><span class="muted">${si===5?'Tutte le cifre: <b class="mono">0–9</b>':'Nuove cifre: <b class="mono">'+s.d.join(' · ')+'</b>'}</span></div></div>
+     <div class="lvrow">${LVL.map(([n],li)=>{const o=lvOpen(si,li),st=pst(si,li),nx=o&&!st&&!nextSet;if(nx)nextSet=true;
+       return `<button type="button" class="lv${st?' got':''}${nx?' next':''}" data-si="${si}" data-li="${li}"${o?'':' disabled'} aria-label="Tappa ${si+1}, livello ${li+1}: ${n}${o?'':', chiuso'}, ${st} stelle su 3"><b>${li+1}</b><span>${n}</span><span class="stars" aria-hidden="true">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></span></button>`}).join('')}</div></div>`}).join('')}
+$('pathMap').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)pgStart(+b.dataset.si,+b.dataset.li)};
+function pgStart(si,li){pg={si,li,i:0,n:LVL[li][2],ok:0,res:[],on:true,pool:stagePool(si),q:null,lock:false,tries:0,idea:false,seen:new Set()};
+  $('pathMap').style.display='none';$('pathFree').style.display='none';$('pathHead').style.display='none';$('pathPlay').style.display='';window.scrollTo(0,0);li===0?pgIntro():pgNext()}
+function pgQuit(){if(pg)pg.on=false;clearTimeout(pgT);KEY=null;renderPath();window.scrollTo(0,0)}
+function pgHead(){const L=LVL[pg.li];return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted" style="font-weight:700">Tappa ${pg.si+1} · ${esc(STAGES[pg.si].name)} · livello ${pg.li+1} di 5</div><h2>${L[0]}</h2></div><button type="button" class="btn sm ghost" id="pgX">Torna al percorso</button></div>
+  <p class="muted">${L[1]}</p><div class="pdots" aria-label="Domanda ${Math.min(pg.i+1,pg.n)} di ${pg.n}">${Array.from({length:pg.n},(_,i)=>`<i class="${i<pg.i?(pg.res[i]?'g':'x'):i===pg.i?'c':''}"></i>`).join('')}</div>`}
+function pgShow(html){$('pathPlay').innerHTML=pgHead()+html;$('pgX').onclick=pgQuit}
+function pgIntro(){const s=STAGES[pg.si];
+  pgShow(`<p style="font-size:1.12rem;max-width:62ch">${esc(s.intro)}</p><div class="maj">${pg.si===5?majTable():s.d.map(d=>{const m=MAJ[d];return `<div class="d">${d}</div><div class="s"><b>${m[1]}</b><span>${m[2]} · ${m[3]}</span></div>`}).join('')}</div>
+   ${pg.si>0&&pg.si<5?`<p class="muted" style="font-size:.92rem">Le cifre che conosci già: <b class="mono">${unl(pg.si-1).sort((a,b)=>a-b).join(' · ')}</b></p>`:''}<div><button type="button" class="btn y" id="pgGo">Comincia</button></div>`);$('pgGo').onclick=pgNext}
+const pick=a=>a[R(a.length)];
+function pgWord(){let w,g=0;do{w=pick(pg.pool)}while(pg.seen.has(w.w)&&g++<40);pg.seen.add(w.w);return w}
+function pgNext(){if(!pg||!pg.on||!$('view-percorso').classList.contains('on'))return;clearTimeout(pgT);if(pg.i>=pg.n)return pgEnd();
+  pg.lock=false;pg.tries=0;pg.idea=false;pg.ans='';KEY=null;const set=unl(pg.si),nd=newD(pg.si);let html='';
+  if(pg.li===0){const src=Math.random()<.65?nd:set,d=pick(src),o=shuffle(Math.random,[d,...shuffle(Math.random,set.filter(x=>x!==d)).slice(0,3)]);
+    pg.q={a:String(d),why:`${d} = ${MAJ[d][1]}. ${MAJ[d][3]}`,show:`<p>${esc(MAJ[d][2])}</p>`};
+    html=`<div class="trq"><p class="muted">Quali suoni valgono questa cifra?</p><div class="bigq">${d}</div></div>`+optsHTML(o.map(x=>[x,MAJ[x][1]]))}
+  else if(pg.li===1){const w=pgWord(),others=shuffle(Math.random,pg.pool.filter(x=>x.n!==w.n)),o=[w.w];for(const x of others){if(o.length>=4)break;if(!o.includes(x.w))o.push(x.w)}
+    pg.q={a:w.w,why:'',show:tokHTML(w.w,'sm')};html=`<div class="trq"><p class="muted">Quale parola vale questo numero?</p><div class="bigq">${w.n}</div></div>`+optsHTML(shuffle(Math.random,o).map(x=>[x,x]))}
+  else if(pg.li===2){let w,toks,idx,g=0;do{w=pgWord();toks=enc(w.w).tokens;idx=toks.map((t,i)=>t.d!=null?i:-1).filter(i=>i>=0)}while(!idx.length&&g++<20);
+    const pref=idx.filter(i=>[...toks[i].d].some(c=>nd.includes(+c))),m=pick(pref.length?pref:idx),tk=toks[m],dbl=tk.t.length===2&&tk.t[0]===tk.t[1];
+    const mk=c=>toks.map((t,i)=>i===m?c:t.t).join(''),seen=new Set([tk.t]),cands=[];
+    shuffle(Math.random,set.flatMap(d=>REP[d])).forEach(c=>{if(dbl&&c.length===1)c=c+c;if(seen.has(c))return;seen.add(c);if(enc(mk(c)).num!==w.n)cands.push(c)});
+    const o=shuffle(Math.random,[tk.t,...cands.slice(0,3)]);pg.q={a:tk.t,mk,num:w.n,show:tokHTML(w.w,'sm')};
+    html=`<div class="trq"><p class="muted">Quale consonante manca perché la parola valga <b class="mono" style="color:var(--blue)">${w.n}</b>?</p><div class="bigq word">${toks.map((t,i)=>i===m?'<span class="gap">?</span>':esc(t.t)).join('')}</div></div>`+optsHTML(o.map(x=>[x,x]))}
+  else if(pg.li===3){const w=pgWord();pg.q={w:w.w,a:w.n};
+    html=`<div class="trq"><p class="muted">Quanto vale questa parola? Scrivi le cifre e premi OK.</p><div class="bigq word">${esc(w.w)}</div></div><div class="ans" id="pgAns">${ansHTML('',w.n.length)}</div><div class="kp" id="pgKp"></div>`}
+  else{const len=pg.si===5?2+R(2):2;let n,g=0;do{n=Array.from({length:len},()=>pick(set)).join('')}while(pg.si<5&&![...n].some(c=>nd.includes(+c))&&g++<30);pg.q={a:n};
+    html=`<div class="trq"><p class="muted">Inventa una parola o una frase che valga questo numero.</p><div class="bigq">${n}</div></div><form id="pgForm" class="stack" style="max-width:520px;margin:0 auto;width:100%;gap:10px"><input type="text" id="pgIn" autocomplete="off" maxlength="40" placeholder="Scrivi qui la tua parola" aria-label="La tua parola"><div id="pgLive"></div><div class="row cen"><button class="btn y" type="submit">Controlla</button><button class="btn ghost" type="button" id="pgIdea">Dammi un'idea</button><button class="btn ghost" type="button" id="pgSkip">Salta</button></div></form>`}
+  pgShow(html+`<div class="fb" id="pgFb" role="status"></div><div id="pgEx" class="stack" style="align-items:center"></div>`);
+  if(pg.li===3){kp($('pgKp'),pgKey);KEY=pgKey}
+  if(pg.li===4){$('pgIn').oninput=()=>{const v=$('pgIn').value;$('pgLive').innerHTML=v.trim()?tokHTML(v,'sm'):''};$('pgForm').onsubmit=e=>{e.preventDefault();pgInv()};
+    $('pgIdea').onclick=()=>{pg.idea=true;$('pgEx').innerHTML=`<p class="muted">Un'idea con le parole dello schedario (questa domanda non conta come giusta):</p><div class="chunks">${segment(pg.q.a).map(x=>`<div class="chunk"><b>${x.k}</b><span>${esc(x.w)}</span></div>`).join('')}</div>`};
+    $('pgSkip').onclick=()=>{if(!pg.lock){pg.lock=true;pgAnswer(false,'<p class="muted">Domanda saltata.</p>')}};$('pgIn').focus()}}
+$('pathPlay').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!pg||pg.lock)return;pg.lock=true;const o=b.dataset.o,ok=o===pg.q.a;
+  b.classList.add(ok?'good':'bad');if(!ok)[...$('pathPlay').querySelectorAll('.opt')].find(x=>x.dataset.o===pg.q.a)?.classList.add('good');
+  let why=pg.q.why||'';if(!ok&&pg.li===1)why=`«${o}» vale ${enc(o).num}. ${explainErr(o,enc(pg.q.a).num)}`;
+  if(!ok&&pg.li===2){const nw=pg.q.mk(o);why=`Con «${o}» la parola diventerebbe «${nw}», che vale ${enc(nw).num}, non ${pg.q.num}.`}
+  pgAnswer(ok,pg.q.show+(ok?'':`<p class="why">${esc(why)}</p>`))});
+function pgKey(k){if(!pg||pg.lock||pg.li!==3)return;const a=pg.q.a;if(k==='del')pg.ans=pg.ans.slice(0,-1);else if(k==='ok'){if(!pg.ans)return;pg.lock=true;KEY=null;const ok=pg.ans===a;$('pgKp').innerHTML='';$('pgAns').textContent=pg.ans;
+    return pgAnswer(ok,tokHTML(pg.q.w,'sm')+(ok?'':`<p>«${esc(pg.q.w)}» vale <b class="mono">${a}</b>.</p><p class="why">${esc(explainErr(pg.q.w,pg.ans))}</p>`))}
+  else if(pg.ans.length<10)pg.ans+=k;$('pgAns').innerHTML=ansHTML(pg.ans,a.length)}
+function pgInv(){if(pg.lock)return;const v=$('pgIn').value.trim();if(!v)return;const r=enc(v).num;
+  if(r===pg.q.a){pg.lock=true;return pgAnswer(pg.tries<=1&&!pg.idea,tokHTML(v,'sm')+(pg.tries>1||pg.idea?'<p class="muted">Giusta, ma con qualche aiuto: questa volta non conta per le stelle.</p>':''))}
+  pg.tries++;sNo();shake($('pgIn'));$('pgFb').className='fb no';$('pgFb').textContent=`«${v}» vale ${r||'nessuna cifra'}: ti serve ${pg.q.a}. Riprova!`;
+  $('pgEx').innerHTML=tokHTML(v,'sm')+(r?`<p class="why">${esc(explainErr(v,pg.q.a))}</p>`:'')}
+function pgAnswer(ok,x){pg.lock=true;pg.res[pg.i]=ok;if(ok)pg.ok++;pg.i++;KEY=null;
+  $('pathPlay').querySelector('.pdots').outerHTML=pgHead().match(/<div class="pdots"[\s\S]*<\/div>$/)[0];
+  $('pgFb').className='fb '+(ok?'ok':'no');$('pgFb').textContent=ok?'Giusto!':'Non ancora: guarda perché.';
+  $('pgEx').innerHTML=(x||'')+(ok?'':'<button type="button" class="btn y" id="pgNx">Avanti</button>');
+  if(ok){sOk();pgT=setTimeout(pgNext,pg.li===4?1900:1200)}else{sNo();$('pgNx').onclick=pgNext;$('pgNx').focus()}}
+function pgEnd(){const {si,li,ok,n}=pg,pass=ok>=Math.ceil(n*.75),st=pass?(ok===n?3:ok>=n-1?2:1):0,prev=pst(si,li),k=si+'-'+li,first=pass&&!prev;pg.on=false;KEY=null;
+  if(st>prev){P.path=P.path||{};P.path[k]=st}if(pass)addXP(st*10);else save();
+  if(first&&li===4)confetti();
+  const nx=li<4?[si,li+1]:si<5?[si+1,0]:null;
+  pgShow(`<div class="stack" style="align-items:center;text-align:center"><h2>${pass?(li===4?`Tappa ${si+1} completata!`:'Livello superato!'):'Quasi!'}</h2>
+    <div class="bigstars stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></div>
+    <p style="font-size:1.1rem">${ok} risposte giuste su ${n}.${pass?(st<3?' Rifallo senza errori per prendere tutte le stelle.':' Perfetto!'):` Ne servono almeno ${Math.ceil(n*.75)} per andare avanti.`}</p>
+    ${pass&&li===4&&si<5?`<p class="muted">Si apre la tappa ${si+2}: ${esc(STAGES[si+1].name)}.</p>`:''}${pass&&li===4&&si===5?'<p class="muted">Hai finito il percorso: ora conosci tutto l\'alfabeto dei suoni. Mettiti alla prova con Memoria lampo e con il caveau!</p>':''}
+    <div class="row cen">${pass&&nx?'<button type="button" class="btn y" id="pgNext">'+(li<4?'Livello successivo':'Tappa successiva')+'</button>':''}<button type="button" class="btn${pass?' ghost':' y'}" id="pgRe">Rifai il livello</button><button type="button" class="btn ghost" id="pgMap">Torna al percorso</button></div></div>`);
+  $('pathPlay').querySelector('.pdots').remove();
+  if($('pgNext'))$('pgNext').onclick=()=>pgStart(nx[0],nx[1]);$('pgRe').onclick=()=>pgStart(si,li);$('pgMap').onclick=pgQuit}
+
 /* ================= MEDAGLIERE ================= */
 const MN=['','Bronzo','Argento','Oro'];
 const MED=[
@@ -350,6 +438,7 @@ const MED=[
  {g:'Memoria lampo',id:'campione',name:'Da campione',u:'cifre nella sequenza più lunga',th:[6,8,10],v:()=>P.best.span_campione||0},
  {g:'Giochi',id:'duello',name:'Duello dei suoni',u:'duelli giocati fino alla fine',th:[1,5,15],v:()=>P.duWins||0},
  {g:'Giochi',id:'caveau',name:'Fuga dal caveau',u:'ossigeno avanzato nella fuga migliore',th:[1,180,300],tl:['fuga riuscita','3:00','5:00'],f:fmtT,v:()=>P.esc==null?0:Math.max(1,P.esc)},
+ {g:'Percorso',id:'percorso',name:'Percorso dei suoni',u:'stelle conquistate',th:[10,45,90],v:()=>totStars()},
  {g:'Impara e schedario',id:'tecniche',name:'Tecniche provate',u:'tecniche segnate come provate',th:[2,4,6],v:()=>Object.keys(P.done).length},
  {g:'Impara e schedario',id:'pao',name:'Schedario PAO',u:'righe con persona, azione e oggetto',th:[10,50,100],v:()=>Object.values(P.sched).filter(s=>s.p&&s.a&&s.o).length}];
 const mLv=m=>m.th.filter(t=>m.v()>=t).length;

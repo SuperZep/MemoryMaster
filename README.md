@@ -13,13 +13,15 @@ Le tecniche sono presentate dalla più semplice alla più avanzata:
 
 ## Che cosa c'è dentro
 
+- **Percorso dei suoni**: il punto di partenza consigliato. Sei tappe introducono le cifre poche alla volta (1-2-3, poi 4-5, 0, 8-9, le C e G dolci e dure, infine tutto insieme). Ogni tappa ha cinque livelli che tolgono un po' di aiuto alla volta: suoni, riconosci la parola, completa la consonante mancante, decodifica, inventa. Con 6 risposte giuste su 8 si apre il livello successivo, fino a 3 stelle per livello.
+- **Errori spiegati**: quando una risposta è sbagliata l'app riconosce l'errore tipico (doppia contata due volte, C o G dolce scambiata con la dura, GN, GLI e SC spezzati, H dopo C e G) e lo spiega in una frase.
 - **Impara**: sei lezioni (blocchi, forme, rime, conversione fonetica, PAO, palazzo della memoria). Ognuna ha la regola e una prova interattiva con i numeri dello studente.
 - **Allenati**: esercizi sull'alfabeto dei suoni: cifra → suoni, numero → parola, parola → numero, e «Inventa tu», dove lo studente scrive una parola qualsiasi e l'app controlla se vale il numero richiesto.
 - **Memoria lampo**: le cifre compaiono per pochi secondi e vanno riscritte. Si parte da 4 cifre e se ne aggiunge una a ogni successo, con tre vite. Il *codice sfida di classe* dà a tutti le stesse sequenze.
 - **Duello dei suoni**: due giocatori sullo stesso schermo; chi traduce più in fretta vince.
 - **Fuga dal caveau**: escape room con cinque porte, una tecnica per porta, dieci minuti di ossigeno.
 - **Schedario 00–99**: una parola fonetica (modificabile), una persona, un'azione e un oggetto per ogni numero. Lo usano anche gli esercizi e i giochi.
-- **Medagliere**: bronzo, argento e oro per ognuna delle 11 discipline (i quattro esercizi, le tre velocità di Memoria lampo, duello, caveau, tecniche provate, schedario PAO).
+- **Medagliere**: bronzo, argento e oro per ognuna delle 12 discipline (percorso, i quattro esercizi, le tre velocità di Memoria lampo, duello, caveau, tecniche provate, schedario PAO).
 
 Punti esperienza, livelli, record e schedario restano salvati nel `localStorage` del browser: non servono account e nessun dato lascia il dispositivo.
 
@@ -40,15 +42,15 @@ Punti esperienza, livelli, record e schedario restano salvati nel `localStorage`
 
 Le vocali e la H non contano, le doppie valgono una volta sola, conta il suono e non la lettera. Esempio: 1492 → T-R-P-N → **tarpano**.
 
-Il motore che trasforma una parola in numero è in `js/fonetica.js` ed è coperto dai test in `tests/`.
+Il motore che trasforma una parola in numero, e quello che spiega gli errori, sono in `js/fonetica.js` e sono coperti dai test in `tests/`.
 
 ## Struttura
 
 ```
 index.html            pagina unica con tutte le viste
 css/style.css         stile (tema chiaro e scuro)
-js/fonetica.js        motore fonetico, tabella dei suoni, parole dello schedario di base
-js/app.js             viste, esercizi, giochi, schedario, medagliere
+js/fonetica.js        motore fonetico, spiegazione degli errori, tabella dei suoni, parole di base
+js/app.js             viste, percorso a tappe, esercizi, giochi, schedario, medagliere
 tests/                test del motore fonetico (Node, nessuna dipendenza)
 .github/workflows/    esegue i test a ogni push
 ```
@@ -73,6 +75,8 @@ npm test    # controlla il motore fonetico
 
 ## Idee per le prossime versioni
 
+- Test iniziale e finale delle cifre ricordate, per mostrare quanto migliora la memoria con il metodo.
+- Album di figurine illustrate per le parole 00–99.
 - Classifiche di classe e stanze live con PIN, come in Trachtenberg Lab (richiede un backend, per esempio Supabase).
 - Esercizio dedicato alle date storiche del programma di storia.
 - Esportazione e importazione dello schedario in CSV.

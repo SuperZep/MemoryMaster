@@ -32,4 +32,28 @@ const EXTRA=('tarpano metro matita pomodoro telefono scuola lavagna quaderno gel
  'coccodrillo pinguino giraffa zebra drago robot razzo pianeta cometa vulcano piramide castello medusa squalo balena polpo gufo civetta scimmia leone tigre '+
  'volpe panda koala cactus girasole tulipano fragola banana ananas ciliegia limone anguria cioccolato biscotto panino lasagna spaghetti torta caramella zucchero mozzarella bicicletta monopattino computer').split(' ');
 const DICT={};[...W1,...W2,...EXTRA].forEach(w=>{const k=enc(w).num;(DICT[k]=DICT[k]||[]);if(!DICT[k].includes(w))DICT[k].push(w)});
-if(typeof module!=='undefined')module.exports={enc,MAJ,W1,W2,EXTRA,DICT};
+/* Spiega l'errore più probabile quando una parola viene letta come `typed` invece del suo numero.
+   Cerca un solo gruppo di consonanti letto male (doppia contata due volte, C/G dolce o dura scambiate,
+   GN, GLI, SC, CH/GH spezzati); se non lo trova dà un suggerimento generico. Restituisce testo semplice. */
+function explainErr(word,typed){
+  const {tokens,num}=enc(word);typed=String(typed||'');if(!typed||typed===num)return '';
+  const cons=tokens.filter(t=>t.d!=null),strip=x=>[...x.toLowerCase()].map(c=>c.normalize('NFD')[0]).join('');
+  const wrongs=t=>{const s=strip(t.t),d=t.d,o=[],dbl=s.length===2&&s[0]===s[1],cg=/^[cg]/.test(s)&&!/^g[nl]/.test(s);
+    if(dbl)o.push([d+d,`Le doppie valgono una volta sola: «${t.t}» vale ${d}.`]);
+    if(s==='cq')o.push(['77',`In «cq» la C e la Q fanno un suono solo: vale 7 una volta sola.`]);
+    if(cg&&d==='6'){const m=`«${t.t}» è dolce, perché subito dopo c'è una E o una I: vale 6, non 7.`;o.push(['7',m]);if(dbl)o.push(['77',m])}
+    if(cg&&d==='7'&&!s.endsWith('h')){const m=`«${t.t}» è dura, perché dopo non c'è una E o una I: vale 7, non 6.`;o.push(['6',m]);if(dbl)o.push(['66',m])}
+    if(cg&&s.endsWith('h'))o.push(['6',`Con la H subito dopo, «${t.t}» diventa dura: vale 7, non 6.`]);
+    if(s==='gn'){const m='GN è un suono solo, come in gnomo: vale 2.';o.push(['72',m],['62',m])}
+    if(s==='gl'){const m='GLI è un suono solo, come in foglia: vale 5.';o.push(['75',m],['65',m])}
+    if(s==='sc'){const m='SC davanti a E o I è un suono solo, come in scena: vale 0.';o.push(['07',m],['06',m])}
+    return o};
+  for(let k=0;k<cons.length;k++){const pre=cons.slice(0,k).map(t=>t.d).join(''),post=cons.slice(k+1).map(t=>t.d).join('');
+    for(const [w,m] of wrongs(cons[k]))if(pre+w+post===typed)return m}
+  if(typed.length===num.length){const pos=[];cons.forEach(t=>{for(const _ of t.d)pos.push(t)});
+    for(let i=0;i<num.length;i++)if(num[i]!==typed[i]){const t=pos[i];return `«${t.t}» vale ${num[i]}, non ${typed[i]}. ${MAJ[+num[i]][3]}`}}
+  if(typed.length>num.length)return `Hai ${typed.length} cifre, ma i suoni che contano sono ${num.length}: le vocali e la H non valgono niente e le doppie contano una volta.`;
+  return `Mancano delle cifre: ogni consonante, o gruppo come GN, GLI e SC, vale una cifra.`;
+}
+
+if(typeof module!=='undefined')module.exports={enc,explainErr,MAJ,W1,W2,EXTRA,DICT};

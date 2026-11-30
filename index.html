@@ -16,6 +16,7 @@
     <a class="logo" href="#home"><span class="lg">00</span>Memo<b>Lab</b></a>
     <nav class="top" aria-label="Menu principale">
       <a href="#home" data-s="home">Home</a>
+      <a href="#percorso" data-s="percorso">Percorso</a>
       <a href="#impara" data-s="impara">Impara</a>
       <a href="#allenati" data-s="allenati">Allenati</a>
       <div class="dd"><a href="#gioca" data-s="gioca">Gioca ▾</a><div class="ddm"><a href="#lampo">Memoria lampo</a><a href="#duello">Duello</a><a href="#caveau">Fuga dal caveau</a></div></div>
@@ -34,7 +35,7 @@
       <div class="kicker">Memoria dei numeri · per la prima e la seconda superiore</div>
       <h1>Trasforma i numeri in immagini che non dimentichi.</h1>
       <p class="lead">Le cifre da sole sono astratte e scivolano via. Qui impari a farle diventare forme, parole e piccole storie buffe: così PIN, numeri di telefono e date restano in testa senza fatica.</p>
-      <div class="row" style="margin-top:18px"><a class="btn y" href="#impara">Comincia dalle tecniche</a><a class="btn ghost" href="#lampo">Mettiti alla prova</a></div>
+      <div class="row" style="margin-top:18px"><a class="btn y" href="#percorso">Comincia il percorso</a><a class="btn ghost" href="#impara">Le tecniche</a></div>
     </div>
     <div class="hwrap"><div class="scheda hcard" aria-live="polite">
       <div class="htag"><span>Conversione fonetica</span><span class="mono" id="hxN"></span></div>
@@ -46,13 +47,14 @@
   </div></div>
   <div class="wrap stack">
     <div class="grid">
+      <a class="card mode" href="#percorso"><span class="tag">6 tappe · 30 livelli</span><h3>Percorso dei suoni</h3><p class="muted">Il modo più facile per partire: le cifre arrivano poche alla volta e ogni livello toglie un po' di aiuto, fino a inventare parole tue.</p><span class="go">Comincia dalla tappa 1 →</span></a>
       <a class="card mode" href="#impara"><span class="tag">6 tecniche</span><h3>Impara</h3><p class="muted">Dai blocchi al palazzo della memoria: ogni tecnica spiegata e da provare subito con i tuoi numeri.</p><span class="go">Apri le lezioni →</span></a>
       <a class="card mode" href="#allenati"><span class="tag">Sistema fonetico</span><h3>Allenati</h3><p class="muted">Impara l'alfabeto dei suoni: dalla cifra al suono, dalla parola al numero, fino a inventare parole tue.</p><span class="go">Fai una serie →</span></a>
       <a class="card mode" href="#lampo"><span class="tag">1 giocatore</span><h3>Memoria lampo</h3><p class="muted">Le cifre compaiono per pochi secondi. Ogni volta che le ricordi tutte, la sequenza si allunga.</p><span class="go">Batti il tuo record →</span></a>
       <a class="card mode" href="#duello"><span class="tag">2 giocatori, stesso schermo</span><h3>Duello dei suoni</h3><p class="muted">Numero o parola? Chi traduce più in fretta vince. Ogni errore ti blocca per un secondo e mezzo.</p><span class="go">Sfida qualcuno →</span></a>
       <a class="card mode vault" href="#caveau"><span class="tag">5 porte · 10 minuti</span><h3>Fuga dal caveau</h3><p class="muted">Il Prof. M ti ha chiuso nel caveau dei numeri. Ogni porta chiede un codice da ricordare.</p><span class="go">Entra, se hai memoria →</span></a>
       <a class="card mode" href="#schedario"><span class="tag">00–99</span><h3>Il tuo schedario</h3><p class="muted">Una parola, una persona, un'azione e un oggetto per ogni numero da 00 a 99. È tuo e lo usano anche i giochi.</p><span class="go">Compilalo →</span></a>
-      <a class="card mode" href="#medagliere"><span class="tag">11 discipline</span><h3>Medagliere</h3><p class="muted">Bronzo, argento e oro per ogni disciplina: esercizi, giochi, schedario e tecniche. Quante ne colleziona la tua classe?</p><span class="go">Guarda le tue medaglie →</span></a>
+      <a class="card mode" href="#medagliere"><span class="tag">12 discipline</span><h3>Medagliere</h3><p class="muted">Bronzo, argento e oro per ogni disciplina: esercizi, giochi, schedario e tecniche. Quante ne colleziona la tua classe?</p><span class="go">Guarda le tue medaglie →</span></a>
     </div>
     <div class="card stack">
       <h2>Quale tecnica, per quale numero</h2>
@@ -62,6 +64,14 @@
     <div class="card stack"><h3>I tuoi record</h3><div class="recs" id="homeRec"></div></div>
   </div>
 </section>
+
+<!-- PERCORSO -->
+<section class="view" id="view-percorso"><div class="wrap stack pad">
+  <div class="row" id="pathHead" style="justify-content:space-between;align-items:flex-end"><div><h2>Il percorso dei suoni</h2><p class="muted" style="margin-top:4px;max-width:72ch">Sei tappe per imparare la conversione fonetica senza fatica. Le cifre arrivano poche alla volta e ogni livello toglie un po' di aiuto. Con almeno 6 risposte giuste su 8 si apre il livello successivo.</p></div><span class="muted" style="font-weight:700">Stelle <b class="mono" id="pathStars" style="color:var(--ink)">0</b> / 90</span></div>
+  <div class="path" id="pathMap"></div>
+  <div class="scheda stack" id="pathPlay" style="display:none;padding-top:62px"></div>
+  <p class="muted" id="pathFree">Vuoi esercitarti liberamente, senza livelli? Vai ad <a href="#allenati" style="color:var(--blue);font-weight:700">Allenati</a>.</p>
+</div></section>
 
 <!-- IMPARA -->
 <section class="view" id="view-impara"><div class="wrap stack pad">
@@ -144,7 +154,7 @@
 <nav class="tabbar" aria-label="Menu principale">
   <a href="#home" data-s="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="#impara" data-s="impara"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z"/></svg>Impara</a>
-  <a href="#allenati" data-s="allenati"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Allenati</a>
+  <a href="#percorso" data-s="percorso"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h7a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h7"/></svg>Percorso</a>
   <a href="#gioca" data-s="gioca"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="18" cy="14" r="1.2" fill="currentColor"/></svg>Gioca</a>
   <a href="#schedario" data-s="schedario"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 14h8"/></svg>Schedario</a>
   <a href="#medagliere" data-s="medagliere"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l4 7 4-7"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5v5"/></svg>Medaglie</a>
